@@ -11,7 +11,7 @@ public class SchedulerGUI extends JFrame {
         List<Result.Seg> segs = new ArrayList<>();
         static final Color[] COLORS = {
                 new Color(0x4C9BE8), new Color(0x57C785), new Color(0xF2A541), new Color(0xE0636B),
-                new Color(0x9B7EDE), new Color(0x4DC0C0), new Color(0xE58AC0), new Color(0xA3B84B)};
+                new Color(0x9B7EDE), new Color(0x4DC0C0), new Color(0xE58AC0), new Color(0xA3B84B) };
 
         void setSegs(List<Result.Seg> s) {
             segs = s;
@@ -21,7 +21,8 @@ public class SchedulerGUI extends JFrame {
             repaint();
         }
 
-        @Override protected void paintComponent(Graphics g0) {
+        @Override
+        protected void paintComponent(Graphics g0) {
             super.paintComponent(g0);
             Graphics2D g = (Graphics2D) g0;
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -30,9 +31,12 @@ public class SchedulerGUI extends JFrame {
             for (Result.Seg s : segs) {
                 int x = 10 + s.start * UNIT, w = (s.end - s.start) * UNIT;
                 Color c;
-                if (s.label.equals("IDLE")) c = new Color(0xCCCCCC);
-                else if (s.label.equals("CS")) c = new Color(0x777777);
-                else c = COLORS[(Integer.parseInt(s.label.substring(1)) - 1) % COLORS.length];
+                if (s.label.equals("IDLE"))
+                    c = new Color(0xCCCCCC);
+                else if (s.label.equals("CS"))
+                    c = new Color(0x777777);
+                else
+                    c = COLORS[(Integer.parseInt(s.label.substring(1)) - 1) % COLORS.length];
                 g.setColor(c);
                 g.fillRect(x, TOP, w, H);
                 g.setColor(Color.DARK_GRAY);
@@ -50,16 +54,22 @@ public class SchedulerGUI extends JFrame {
         }
     }
 
-    private final DefaultTableModel inputModel =
-            new DefaultTableModel(new Object[]{"Process", "Arrival", "Burst", "Priority"}, 0) {
-                @Override public boolean isCellEditable(int r, int c) { return c != 0; }
-            };
-    private final DefaultTableModel resultModel =
-            new DefaultTableModel(new Object[]{"Process", "Finish", "Turnaround", "Waiting", "Response"}, 0) {
-                @Override public boolean isCellEditable(int r, int c) { return false; }
-            };
-    private final JComboBox<String> algo = new JComboBox<>(new String[]{
-            "SRTF  (Shortest Remaining Time First)", "ACS  (Adaptive Container Scheduler)"});
+    private final DefaultTableModel inputModel = new DefaultTableModel(
+            new Object[] { "Process", "Arrival", "Burst", "Priority" }, 0) {
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return c != 0;
+        }
+    };
+    private final DefaultTableModel resultModel = new DefaultTableModel(
+            new Object[] { "Process", "Finish", "Turnaround", "Waiting", "Response" }, 0) {
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return false;
+        }
+    };
+    private final JComboBox<String> algo = new JComboBox<>(new String[] {
+            "SRTF  (Shortest Remaining Time First)", "ACS  (Adaptive Container Scheduler)" });
     private final JSpinner csSpin = new JSpinner(new SpinnerNumberModel(0, 0, 100, 1));
     private final JSpinner qSpin = new JSpinner(new SpinnerNumberModel(3, 1, 100, 1));
     private final JSpinner agingSpin = new JSpinner(new SpinnerNumberModel(4, 1, 100, 1));
@@ -84,35 +94,52 @@ public class SchedulerGUI extends JFrame {
         JButton clear = new JButton("Clear");
         add.addActionListener(e -> addRow(0, 1, 1));
         remove.addActionListener(e -> {
-            if (inTable.isEditing()) inTable.getCellEditor().stopCellEditing();
+            if (inTable.isEditing())
+                inTable.getCellEditor().stopCellEditing();
             int r = inTable.getSelectedRow();
-            if (r >= 0) { inputModel.removeRow(r); renumber(); }
+            if (r >= 0) {
+                inputModel.removeRow(r);
+                renumber();
+            }
         });
         clear.addActionListener(e -> inputModel.setRowCount(0));
         JPanel btns = new JPanel(new GridLayout(1, 3, 4, 0));
-        btns.add(add); btns.add(remove); btns.add(clear);
+        btns.add(add);
+        btns.add(remove);
+        btns.add(clear);
         left.add(btns, BorderLayout.SOUTH);
         left.setPreferredSize(new Dimension(300, 0));
 
         JPanel settings = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         settings.setBorder(BorderFactory.createTitledBorder("Settings"));
-        settings.add(new JLabel("Algorithm:")); settings.add(algo);
-        settings.add(new JLabel("Context switch:")); settings.add(csSpin);
+        settings.add(new JLabel("Algorithm:"));
+        settings.add(algo);
+        settings.add(new JLabel("Context switch:"));
+        settings.add(csSpin);
         JLabel ql = new JLabel("Quantum:"), al = new JLabel("Aging:");
-        settings.add(ql); settings.add(qSpin);
-        settings.add(al); settings.add(agingSpin);
+        settings.add(ql);
+        settings.add(qSpin);
+        settings.add(al);
+        settings.add(agingSpin);
         JButton run = new JButton("Run");
         run.setFont(run.getFont().deriveFont(Font.BOLD));
         settings.add(run);
         algo.addActionListener(e -> {
             boolean a = algo.getSelectedIndex() == 1;
-            ql.setEnabled(a); qSpin.setEnabled(a); al.setEnabled(a); agingSpin.setEnabled(a);
+            ql.setEnabled(a);
+            qSpin.setEnabled(a);
+            al.setEnabled(a);
+            agingSpin.setEnabled(a);
         });
-        ql.setEnabled(false); qSpin.setEnabled(false); al.setEnabled(false); agingSpin.setEnabled(false);
+        ql.setEnabled(false);
+        qSpin.setEnabled(false);
+        al.setEnabled(false);
+        agingSpin.setEnabled(false);
         run.addActionListener(e -> runSimulation(inTable));
 
         JScrollPane ganttScroll = new JScrollPane(gantt);
-        ganttScroll.setBorder(BorderFactory.createTitledBorder("Gantt chart  (dark grey = context switch, light grey = idle)"));
+        ganttScroll.setBorder(
+                BorderFactory.createTitledBorder("Gantt chart  (dark grey = context switch, light grey = idle)"));
         ganttScroll.setPreferredSize(new Dimension(0, 130));
 
         JTable resTable = new JTable(resultModel);
@@ -148,17 +175,22 @@ public class SchedulerGUI extends JFrame {
     }
 
     private void addRow(int arrival, int burst, int priority) {
-        inputModel.addRow(new Object[]{"P" + (inputModel.getRowCount() + 1), arrival, burst, priority});
+        inputModel.addRow(new Object[] { "P" + (inputModel.getRowCount() + 1), arrival, burst, priority });
     }
 
     private void renumber() {
-        for (int i = 0; i < inputModel.getRowCount(); i++) inputModel.setValueAt("P" + (i + 1), i, 0);
+        for (int i = 0; i < inputModel.getRowCount(); i++)
+            inputModel.setValueAt("P" + (i + 1), i, 0);
     }
 
     private void runSimulation(JTable inTable) {
-        if (inTable.isEditing()) inTable.getCellEditor().stopCellEditing();
+        if (inTable.isEditing())
+            inTable.getCellEditor().stopCellEditing();
         int n = inputModel.getRowCount();
-        if (n == 0) { error("Add at least one process."); return; }
+        if (n == 0) {
+            error("Add at least one process.");
+            return;
+        }
 
         Process[] ps = new Process[n];
         try {
@@ -166,7 +198,10 @@ public class SchedulerGUI extends JFrame {
                 int a = Integer.parseInt(inputModel.getValueAt(i, 1).toString().trim());
                 int b = Integer.parseInt(inputModel.getValueAt(i, 2).toString().trim());
                 int pr = Integer.parseInt(inputModel.getValueAt(i, 3).toString().trim());
-                if (a < 0 || b <= 0) { error("P" + (i + 1) + ": arrival must be >= 0 and burst > 0."); return; }
+                if (a < 0 || b <= 0) {
+                    error("P" + (i + 1) + ": arrival must be >= 0 and burst > 0.");
+                    return;
+                }
                 ps[i] = new Process(i + 1, a, b, pr);
             }
         } catch (NumberFormatException ex) {
@@ -177,9 +212,9 @@ public class SchedulerGUI extends JFrame {
         int cs = (Integer) csSpin.getValue();
         Result r;
         if (algo.getSelectedIndex() == 0)
-            r = Main.run(new ArrayList<>(Arrays.asList(ps)), cs);
+            r = SJF.run(new ArrayList<>(Arrays.asList(ps)), cs);
         else
-            r = ACSShort.run(ps, (Integer) qSpin.getValue(), cs, (Integer) agingSpin.getValue());
+            r = ACS.run(ps, (Integer) qSpin.getValue(), cs, (Integer) agingSpin.getValue());
 
         gantt.setSegs(r.segments);
         logArea.setText(String.join("\n", r.log));
@@ -191,7 +226,8 @@ public class SchedulerGUI extends JFrame {
         Arrays.sort(byId, Comparator.comparingInt(p -> p.id));
         resultModel.setRowCount(0);
         for (Process p : byId)
-            resultModel.addRow(new Object[]{"P" + p.id, p.completion, p.turnaroundTime, p.waitingTime, p.responseTime});
+            resultModel
+                    .addRow(new Object[] { "P" + p.id, p.completion, p.turnaroundTime, p.waitingTime, p.responseTime });
     }
 
     private void error(String msg) {
